@@ -26,9 +26,9 @@ $title = isset($page_title) ? 'CallOFF Games • '.$page_title : 'CallOFF Games'
         <a href="/about" class="nav-link">About</a>
         <a href="/blog" class="nav-link">Blog</a>
         <a href="/games" class="nav-link">Games</a>
-        <a href="/join" class="nav-link">Join Us</a>
+        <a href="/signin" class="nav-link">Sign In</a>
+        <a href="/signup" class="nav-link">Sign Up</a>
         <a href="/notifications" class="nav-link">Notifications</a>
-        <a href="/checklist" class="nav-link">Checklist</a>
       </nav>
     </div>
   </header>

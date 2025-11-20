@@ -4,7 +4,9 @@ class User {
     $pdo = Database::connection();
     if (!$pdo) return false;
     $stmt = $pdo->prepare('INSERT INTO users (email, password, created_at) VALUES (?, ?, NOW())');
-    return $stmt->execute([$email, $password_hash]);
+    $ok = $stmt->execute([$email, $password_hash]);
+    if (!$ok) return false;
+    return (int)$pdo->lastInsertId();
   }
   public function findByEmail($email) {
     $pdo = Database::connection();
