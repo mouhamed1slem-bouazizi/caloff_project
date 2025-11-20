@@ -7,6 +7,7 @@ require_once __DIR__.'/../app/models/UserGamingProfile.php';
 require_once __DIR__.'/../app/models/BlogPost.php';
 require_once __DIR__.'/../app/models/Notification.php';
 require_once __DIR__.'/../app/models/Newsletter.php';
+require_once __DIR__.'/../app/models/ChecklistModel.php';
 require_once __DIR__.'/../app/controllers/Controller.php';
 require_once __DIR__.'/../app/controllers/HomeController.php';
 require_once __DIR__.'/../app/controllers/AboutController.php';
@@ -15,6 +16,9 @@ require_once __DIR__.'/../app/controllers/GamesController.php';
 require_once __DIR__.'/../app/controllers/AuthController.php';
 require_once __DIR__.'/../app/controllers/NotificationsController.php';
 require_once __DIR__.'/../app/controllers/NewsletterController.php';
+require_once __DIR__.'/../app/controllers/ChecklistController.php';
+require_once __DIR__.'/../app/controllers/HealthController.php';
+require_once __DIR__.'/../app/controllers/AdminController.php';
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 switch ($path) {
@@ -46,8 +50,26 @@ switch ($path) {
   case '/notifications':
     (new NotificationsController())->index();
     break;
+  case '/admin':
+    (new AdminController())->index();
+    break;
+  case '/admin/notify':
+    if ($_SERVER['REQUEST_METHOD']==='POST') { (new AdminController())->notify(); } else { header('Location: /admin'); }
+    break;
+  case '/admin/update-password':
+    if ($_SERVER['REQUEST_METHOD']==='POST') { (new AdminController())->setPassword(); } else { header('Location: /admin'); }
+    break;
+  case '/checklist':
+    (new ChecklistController())->index();
+    break;
+  case '/checklist/update':
+    if ($_SERVER['REQUEST_METHOD']==='POST') { (new ChecklistController())->update(); } else { http_response_code(405); echo 'Method Not Allowed'; }
+    break;
   case '/newsletter/subscribe':
     if ($_SERVER['REQUEST_METHOD']==='POST') { (new NewsletterController())->subscribe(); } else { header('Location: /home'); }
+    break;
+  case '/health/db':
+    (new HealthController())->db();
     break;
   default:
     http_response_code(404);

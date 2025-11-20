@@ -66,6 +66,7 @@ class AuthController extends Controller {
     $found = $user->findByEmail($email);
     if ($found && password_verify($password, $found['password'])) {
       $_SESSION['user_id'] = $found['id'];
+      $_SESSION['is_admin'] = isset($found['is_admin']) ? (int)$found['is_admin'] : 0;
       $_SESSION['flash'] = 'Welcome';
       header('Location: /home');
     } else {

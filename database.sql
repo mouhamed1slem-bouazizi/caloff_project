@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   email VARCHAR(255) UNIQUE NOT NULL,
   password VARCHAR(255) NOT NULL,
+  is_admin TINYINT(1) DEFAULT 0,
   created_at DATETIME NOT NULL
 );
 
@@ -39,6 +40,9 @@ INSERT INTO blog_posts (title, description, image, created_at) VALUES
 
 INSERT INTO users (email, password, created_at) VALUES
 ('demo@calloff.games', '$2y$10$CwTycUXWue0Thq9StjUM0uJ8W0pZQZQYqQdWZPjXrQwE3rZWuQ5G2', NOW());
+
+INSERT INTO users (email, password, is_admin, created_at) VALUES
+('admin@calloff.games', '$2y$10$y6kOafH5d7r0jQkYlJ3Vhe9jV6F3wVjPfiYhH4nJmnJu1hYjJt1zS', 1, NOW());
 
 INSERT INTO notifications (user_id, title, message, severity, created_at) VALUES
 (1,'New Patch Available','Update improves stability and balance.','normal', NOW()),

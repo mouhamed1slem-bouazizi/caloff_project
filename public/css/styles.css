@@ -147,3 +147,11 @@ main{flex:1}
 @keyframes sheen{0%{transform:translateX(-30%)}50%{transform:translateX(30%)}100%{transform:translateX(-30%)}}
 @keyframes glowPulse{0%{filter:drop-shadow(0 10px 20px rgba(14,70,216,.15))}50%{filter:drop-shadow(0 26px 56px rgba(14,70,216,.32))}100%{filter:drop-shadow(0 10px 20px rgba(14,70,216,.15))}}
 @media (prefers-reduced-motion: reduce){.hero-img{animation:none}}
+.admin-page .admin-grid{gap:24px}
+.admin-page .card{background:#fff;border-radius:16px;box-shadow:0 12px 34px rgba(14,70,216,.12);padding:18px}
+.admin-form{display:grid;gap:10px}
+.admin-form input,.admin-form textarea,.admin-form select{padding:12px 14px;border:1px solid #e5e7eb;border-radius:12px}
+.table{width:100%;border-collapse:separate;border-spacing:0 8px}
+.table thead th{text-align:left;color:#6b7280;font-size:14px}
+.table tbody tr{background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.06)}
+.table tbody td{padding:12px;border-top:1px solid #f0f3f7;border-bottom:1px solid #f0f3f7}
