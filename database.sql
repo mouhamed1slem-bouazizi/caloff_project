@@ -64,3 +64,20 @@ CREATE TABLE IF NOT EXISTS user_gaming_profile (
   created_at DATETIME NOT NULL,
   INDEX(user_id)
 );
+
+CREATE TABLE IF NOT EXISTS user_checklist (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT,
+  item_name VARCHAR(255),
+  status TINYINT(1),
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX(user_id), INDEX(item_name)
+);
+
+CREATE TABLE IF NOT EXISTS user_timer (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT,
+  timer_value INT,
+  last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX(user_id)
+);

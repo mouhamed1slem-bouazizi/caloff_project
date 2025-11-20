@@ -19,6 +19,7 @@ require_once __DIR__.'/../app/controllers/NewsletterController.php';
 require_once __DIR__.'/../app/controllers/ChecklistController.php';
 require_once __DIR__.'/../app/controllers/HealthController.php';
 require_once __DIR__.'/../app/controllers/AdminController.php';
+require_once __DIR__.'/../app/controllers/AiCoachController.php';
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 switch ($path) {
@@ -50,6 +51,12 @@ switch ($path) {
   case '/notifications':
     (new NotificationsController())->index();
     break;
+  case '/ai':
+    if ($_SERVER['REQUEST_METHOD']==='GET') { (new AiCoachController())->index(); } else { header('Location: /ai'); }
+    break;
+  case '/ai/query':
+    if ($_SERVER['REQUEST_METHOD']==='POST') { (new AiCoachController())->query(); } else { header('Location: /ai'); }
+    break;
   case '/admin':
     (new AdminController())->index();
     break;
@@ -64,6 +71,9 @@ switch ($path) {
     break;
   case '/checklist/update':
     if ($_SERVER['REQUEST_METHOD']==='POST') { (new ChecklistController())->update(); } else { http_response_code(405); echo 'Method Not Allowed'; }
+    break;
+  case '/checklist/timer':
+    if ($_SERVER['REQUEST_METHOD']==='POST') { (new ChecklistController())->timer(); } else { http_response_code(405); echo 'Method Not Allowed'; }
     break;
   case '/newsletter/subscribe':
     if ($_SERVER['REQUEST_METHOD']==='POST') { (new NewsletterController())->subscribe(); } else { header('Location: /home'); }

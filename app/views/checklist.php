@@ -2,10 +2,24 @@
   <div class="container">
     <div class="hero-slim">
       <div class="brand-mini">
-        <img src="/images/logo.svg" class="logo" alt="logo">
+        <img src="/images/logo.png" class="logo" alt="logo" onerror="this.src='/images/logo.svg';this.onerror=null">
       </div>
       <h1>Healthy Gaming Checklist</h1>
-      <p class="subtitle">Track your habits. Improve your gaming life.</p>
+      <p class="subtitle">Stay balanced. Track your habits. Take mindful breaks.</p>
+      <div class="timer-box">
+        <div class="timer-row">
+          <div class="time" id="timeDisplay">00:00</div>
+          <div class="controls">
+            <button type="button" class="btn btn-primary" id="timerStart">Start</button>
+            <button type="button" class="btn btn-ghost" id="timerPause">Pause</button>
+            <button type="button" class="btn btn-ghost" id="timerReset">Reset</button>
+          </div>
+        </div>
+        <div class="timer-settings">
+          <label>Timer (minutes)</label>
+          <input type="number" id="timerMinutes" min="1" max="240" value="<?php echo (int)$timer_value; ?>">
+        </div>
+      </div>
       <div class="progress">
         <div class="bar" style="width: <?php echo (int)$progress; ?>%"></div>
         <div class="percent"><?php echo (int)$progress; ?>%</div>
@@ -36,3 +50,10 @@
 </section>
 
 <div class="toast" id="toast"></div>
+<div class="popup" id="breakPopup">
+  <div class="popup-card">
+    <h3>Break Time!</h3>
+    <p>Stand up, breathe, and stretch for a few minutes.</p>
+    <button class="btn btn-primary" type="button" id="popupClose">Got it</button>
+  </div>
+</div>

@@ -78,4 +78,24 @@ document.addEventListener('DOMContentLoaded',function(){
     });
     area.addEventListener('mouseleave',function(){img.style.transform='';});
   });
+  var timeDisplay=document.getElementById('timeDisplay');
+  var timerMinutesInput=document.getElementById('timerMinutes');
+  var btnStart=document.getElementById('timerStart');
+  var btnPause=document.getElementById('timerPause');
+  var btnReset=document.getElementById('timerReset');
+  var popup=document.getElementById('breakPopup');
+  var popupClose=document.getElementById('popupClose');
+  var running=false, paused=false, remaining=0, endAt=0, rafId=null;
+  function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));var m=Math.floor(s/60);var r=s%60;return (m<10?'0'+m:m)+':'+(r<10?'0'+r:r);} 
+  function endActions(){try{var C=window.AudioContext||window.webkitAudioContext; if(C){var ctx=new C(); var o=ctx.createOscillator(); var g=ctx.createGain(); o.frequency.value=660; g.gain.value=0.02; o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(function(){o.stop(); ctx.close();},1200);} }catch(e){} if(popup){popup.classList.add('show');} if('Notification' in window && Notification.permission==='granted'){new Notification('Break Time!',{body:'Stand up, breathe, and stretch for a few minutes.'});}}
+  if(popupClose){popupClose.addEventListener('click',function(){popup.classList.remove('show');});}
+  function update(){if(!running) return; var now=Date.now(); remaining=endAt-now; if(remaining<=0){running=false; remaining=0; if(timeDisplay) timeDisplay.textContent='00:00'; endActions(); return;} if(timeDisplay) timeDisplay.textContent=fmt(remaining); rafId=requestAnimationFrame(update);} 
+  function start(){var mins=parseInt(timerMinutesInput ? timerMinutesInput.value : '45',10); if(isNaN(mins)||mins<1) mins=45; remaining=mins*60*1000; endAt=Date.now()+remaining; running=true; paused=false; if(rafId) cancelAnimationFrame(rafId); update();}
+  function pause(){paused=true; running=false; if(rafId) cancelAnimationFrame(rafId);} 
+  function reset(){paused=false; running=false; remaining=0; if(timeDisplay) timeDisplay.textContent='00:00'; if(rafId) cancelAnimationFrame(rafId);} 
+  if(timeDisplay){ var init=parseInt(timerMinutesInput && timerMinutesInput.value ? timerMinutesInput.value : '45',10); if(isNaN(init)) init=45; timeDisplay.textContent=fmt(init*60*1000); }
+  if(btnStart){ btnStart.addEventListener('click',start); }
+  if(btnPause){ btnPause.addEventListener('click',pause); }
+  if(btnReset){ btnReset.addEventListener('click',reset); }
+  if(timerMinutesInput){ timerMinutesInput.addEventListener('change',function(){ var val=parseInt(timerMinutesInput.value,10)||45; if(timeDisplay) timeDisplay.textContent=fmt(val*60*1000); if (signed && signed.value==='1'){ var fd=new FormData(); fd.append('timer_value', val); fetch('/checklist/timer',{method:'POST',body:fd}); } }); }
 });
