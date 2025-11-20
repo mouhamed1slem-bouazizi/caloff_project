@@ -59,4 +59,23 @@ document.addEventListener('DOMContentLoaded',function(){
       } else {showToast('Reminder set. Stay balanced today!');}
     });
   }
+  var heroAreas=document.querySelectorAll('.hero-media');
+  heroAreas.forEach(function(area){
+    var img=area.querySelector('.hero-img');
+    if(!img) return;
+    var raf=null;
+    function apply(tx,ty){
+      var rx=(-ty*8);
+      var ry=(tx*8);
+      img.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg) scale(1.02)';
+    }
+    area.addEventListener('mousemove',function(e){
+      var r=area.getBoundingClientRect();
+      var tx=(e.clientX-r.left)/r.width-0.5;
+      var ty=(e.clientY-r.top)/r.height-0.5;
+      if(raf) cancelAnimationFrame(raf);
+      raf=requestAnimationFrame(function(){apply(tx,ty);});
+    });
+    area.addEventListener('mouseleave',function(){img.style.transform='';});
+  });
 });
