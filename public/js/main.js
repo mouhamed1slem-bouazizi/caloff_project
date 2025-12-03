@@ -44,19 +44,21 @@ document.addEventListener('DOMContentLoaded',function(){
   });
   calc();
   var reminder=document.querySelector('.reminder');
-  var toast=document.getElementById('toast');
   function showToast(msg){
-    if (!toast) return;
-    toast.textContent=msg;
-    toast.classList.add('show');
-    setTimeout(function(){toast.classList.remove('show');},2500);
+    var el=document.getElementById('toast');
+    if (!el){
+      el=document.createElement('div');
+      el.id='toast';
+      el.className='toast';
+      document.body.appendChild(el);
+    }
+    el.textContent=msg;
+    el.classList.add('show');
+    setTimeout(function(){el.classList.remove('show');},2500);
   }
   if (reminder){
     reminder.addEventListener('click',function(){
-      if ('Notification' in window){
-        if (Notification.permission==='granted'){new Notification('Daily Reminder',{body:'Keep play healthy. Take breaks and hydrate.'});}
-        else if (Notification.permission!=='denied'){Notification.requestPermission().then(function(p){if(p==='granted'){new Notification('Daily Reminder',{body:'Keep play healthy. Take breaks and hydrate.'});} else {showToast('Reminder set. Stay balanced today!');}});} else {showToast('Reminder set. Stay balanced today!');}
-      } else {showToast('Reminder set. Stay balanced today!');}
+      start();
     });
   }
   var heroAreas=document.querySelectorAll('.hero-media');
@@ -86,14 +88,50 @@ document.addEventListener('DOMContentLoaded',function(){
   var popup=document.getElementById('breakPopup');
   var popupClose=document.getElementById('popupClose');
   var running=false, paused=false, remaining=0, endAt=0, rafId=null;
+  function saveState(){
+    try{
+      localStorage.setItem('g_timer_endAt', String(endAt));
+      localStorage.setItem('g_timer_running', running ? '1' : '0');
+      localStorage.setItem('g_timer_paused', paused ? '1' : '0');
+      localStorage.setItem('g_timer_remaining', String(remaining));
+    }catch(e){}
+  }
+  function clearState(){
+    try{
+      localStorage.removeItem('g_timer_endAt');
+      localStorage.removeItem('g_timer_running');
+      localStorage.removeItem('g_timer_paused');
+      localStorage.removeItem('g_timer_remaining');
+    }catch(e){}
+  }
+  function loadState(){
+    try{
+      var r=(localStorage.getItem('g_timer_running')==='1');
+      var p=(localStorage.getItem('g_timer_paused')==='1');
+      var e=parseInt(localStorage.getItem('g_timer_endAt')||'0',10);
+      var rem=parseInt(localStorage.getItem('g_timer_remaining')||'0',10);
+      if (p){
+        paused=true; running=false; remaining=rem>0?rem:0;
+        if (timeDisplay) timeDisplay.textContent=fmt(remaining);
+      } else if (r && e>Date.now()){
+        endAt=e; remaining=e-Date.now(); running=true; paused=false;
+        update();
+      } else if (r && e>0 && e<=Date.now()){
+        running=false; paused=false; remaining=0; clearState(); endActions();
+      } else {
+        clearState();
+      }
+    }catch(e){}
+  }
   function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));var m=Math.floor(s/60);var r=s%60;return (m<10?'0'+m:m)+':'+(r<10?'0'+r:r);} 
-  function endActions(){try{var C=window.AudioContext||window.webkitAudioContext; if(C){var ctx=new C(); var o=ctx.createOscillator(); var g=ctx.createGain(); o.frequency.value=660; g.gain.value=0.02; o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(function(){o.stop(); ctx.close();},1200);} }catch(e){} if(popup){popup.classList.add('show');} if('Notification' in window && Notification.permission==='granted'){new Notification('Break Time!',{body:'Stand up, breathe, and stretch for a few minutes.'});}}
+  function endActions(){try{var C=window.AudioContext||window.webkitAudioContext; if(C){var ctx=new C(); var o=ctx.createOscillator(); var g=ctx.createGain(); o.frequency.value=660; g.gain.value=0.02; o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(function(){o.stop(); ctx.close();},1200);} }catch(e){} if(popup){popup.classList.add('show');} var msg='Remember to take care of yourself while gaming: stay hydrated, stretch your body, protect your eyes, stay aware and safe online, and keep a healthy balance between gaming and real life. Small habits make a big difference — keep going!'; showToast(msg); }
   if(popupClose){popupClose.addEventListener('click',function(){popup.classList.remove('show');});}
-  function update(){if(!running) return; var now=Date.now(); remaining=endAt-now; if(remaining<=0){running=false; remaining=0; if(timeDisplay) timeDisplay.textContent='00:00'; endActions(); return;} if(timeDisplay) timeDisplay.textContent=fmt(remaining); rafId=requestAnimationFrame(update);} 
-  function start(){var mins=parseInt(timerMinutesInput ? timerMinutesInput.value : '45',10); if(isNaN(mins)||mins<1) mins=45; remaining=mins*60*1000; endAt=Date.now()+remaining; running=true; paused=false; if(rafId) cancelAnimationFrame(rafId); update();}
-  function pause(){paused=true; running=false; if(rafId) cancelAnimationFrame(rafId);} 
-  function reset(){paused=false; running=false; remaining=0; if(timeDisplay) timeDisplay.textContent='00:00'; if(rafId) cancelAnimationFrame(rafId);} 
+  function update(){if(!running) return; var now=Date.now(); remaining=endAt-now; if(remaining<=0){running=false; remaining=0; if(timeDisplay) timeDisplay.textContent='00:00'; clearState(); endActions(); return;} if(timeDisplay) timeDisplay.textContent=fmt(remaining); saveState(); rafId=requestAnimationFrame(update);} 
+  function start(){var mins=parseInt(timerMinutesInput ? timerMinutesInput.value : '45',10); if(isNaN(mins)||mins<1) mins=45; remaining=mins*60*1000; endAt=Date.now()+remaining; running=true; paused=false; saveState(); if(rafId) cancelAnimationFrame(rafId); update();}
+  function pause(){paused=true; running=false; saveState(); if(rafId) cancelAnimationFrame(rafId);} 
+  function reset(){paused=false; running=false; remaining=0; clearState(); if(timeDisplay) timeDisplay.textContent='00:00'; if(rafId) cancelAnimationFrame(rafId);} 
   if(timeDisplay){ var init=parseInt(timerMinutesInput && timerMinutesInput.value ? timerMinutesInput.value : '45',10); if(isNaN(init)) init=45; timeDisplay.textContent=fmt(init*60*1000); }
+  loadState();
   if(btnStart){ btnStart.addEventListener('click',start); }
   if(btnPause){ btnPause.addEventListener('click',pause); }
   if(btnReset){ btnReset.addEventListener('click',reset); }

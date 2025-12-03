@@ -8,6 +8,7 @@ require_once __DIR__.'/../app/models/BlogPost.php';
 require_once __DIR__.'/../app/models/Notification.php';
 require_once __DIR__.'/../app/models/Newsletter.php';
 require_once __DIR__.'/../app/models/ChecklistModel.php';
+require_once __DIR__.'/../app/models/Notification.php';
 require_once __DIR__.'/../app/controllers/Controller.php';
 require_once __DIR__.'/../app/controllers/HomeController.php';
 require_once __DIR__.'/../app/controllers/AboutController.php';
@@ -17,6 +18,7 @@ require_once __DIR__.'/../app/controllers/AuthController.php';
 require_once __DIR__.'/../app/controllers/NotificationsController.php';
 require_once __DIR__.'/../app/controllers/NewsletterController.php';
 require_once __DIR__.'/../app/controllers/ChecklistController.php';
+require_once __DIR__.'/../app/controllers/DashboardController.php';
 require_once __DIR__.'/../app/controllers/HealthController.php';
 require_once __DIR__.'/../app/controllers/AdminController.php';
 require_once __DIR__.'/../app/controllers/AiCoachController.php';
@@ -74,6 +76,9 @@ switch ($path) {
     break;
   case '/checklist/timer':
     if ($_SERVER['REQUEST_METHOD']==='POST') { (new ChecklistController())->timer(); } else { http_response_code(405); echo 'Method Not Allowed'; }
+    break;
+  case '/dashboard':
+    (new DashboardController())->index();
     break;
   case '/newsletter/subscribe':
     if ($_SERVER['REQUEST_METHOD']==='POST') { (new NewsletterController())->subscribe(); } else { header('Location: /home'); }

@@ -25,7 +25,7 @@
         <div class="percent"><?php echo (int)$progress; ?>%</div>
       </div>
       <div class="motivator">Great job! Keep your gaming healthy and balanced!</div>
-      <button class="btn btn-gradient reminder" type="button">Daily Reminder</button>
+      <button class="btn btn-primary reminder" type="button">Daily Reminder</button>
     </div>
 
     <?php foreach ($items as $group => $keys): ?>
